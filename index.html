@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Tasting Mood Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .add-wine {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .add-wine input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .add-wine input:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        .add-wine button {
+            padding: 12px 24px;
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .add-wine button:hover {
+            background: #5a3a7e;
+        }
+
+        .wines {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .wine-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .wine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .wine-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .wine-name input {
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 2px solid #764ba2;
+            border-radius: 6px;
+            padding: 4px 8px;
+        }
+
+        .wine-actions button {
+            padding: 8px 12px;
+            margin-left: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-edit {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-save {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .mood-controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .mood-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mood-emoji {
+            font-size: 3rem;
+        }
+
+        .mood-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .mood-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mood-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .mood-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .mood-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-plus {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-minus {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .mood-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .results {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .score-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .total-votes {
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .mood-scale {
+            position: relative;
+            height: 40px;
+            background: linear-gradient(to right, #ff6b6b, #ffd93d, #6bcf6b);
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+            margin-top: 8px;
+        }
+
+        .scale-labels span {
+            font-size: 1.5rem;
+        }
+
+        .scale-marker {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            transition: left 0.3s ease;
+        }
+
+        .no-votes {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .boozeability {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .boozeability-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .boozeability-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .booze-btn {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            color: #666;
+        }
+
+        .booze-btn:hover {
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+
+        .booze-btn.active {
+            color: white;
+            border-color: transparent;
+        }
+
+        .booze-btn.active.level-1 {
+            background: #4CAF50;
+        }
+
+        .booze-btn.active.level-2 {
+            background: #FFC107;
+        }
+
+        .booze-btn.active.level-3 {
+            background: #FF9800;
+        }
+
+        .booze-btn.active.level-4 {
+            background: #f44336;
+        }
+
+        .boozeability-meter {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .meter-segment {
+            flex: 1;
+            height: 12px;
+            border-radius: 6px;
+            background: #e0e0e0;
+            transition: background 0.3s;
+        }
+
+        .meter-segment.filled.level-1 {
+            background: #4CAF50;
+        }
+
+        .meter-segment.filled.level-2 {
+            background: #FFC107;
+        }
+
+        .meter-segment.filled.level-3 {
+            background: #FF9800;
+        }
+
+        .meter-segment.filled.level-4 {
+            background: #f44336;
+        }
+
+        .boozeability-info {
+            text-align: center;
+        }
+
+        .boozeability-level {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .boozeability-level.level-1 {
+            color: #4CAF50;
+        }
+
+        .boozeability-level.level-2 {
+            color: #FFC107;
+        }
+
+        .boozeability-level.level-3 {
+            color: #FF9800;
+        }
+
+        .boozeability-level.level-4 {
+            color: #f44336;
+        }
+
+        .boozeability-desc {
+            font-size: 0.85rem;
+            color: #666;
+            font-style: italic;
+        }
+
+        .boozeability-not-set {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .mood-controls {
+                gap: 15px;
+            }
+
+            .mood-emoji {
+                font-size: 2.5rem;
+            }
+
+            .wine-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Wine Tasting Mood Tracker</h1>
+
+        <div class="add-wine">
+            <input type="text" id="newWineName" placeholder="Enter wine name..." onkeypress="handleEnter(event)">
+            <button onclick="addWine()">Add Wine</button>
+        </div>
+
+        <div class="wines" id="winesContainer"></div>
+    </div>
+
+    <script>
+        const boozeabilityLevels = {
+            1: { name: 'Low Boozeability', desc: 'Difficult to drink in quantity. Strong, heavy, or tiring.' },
+            2: { name: 'Moderate Boozeability', desc: 'Drinkable in small amounts, but self-limiting.' },
+            3: { name: 'High Boozeability', desc: 'Easy to drink and pleasantly balanced. Alcohol is subtle.' },
+            4: { name: 'Extreme Boozeability', desc: 'Effortlessly drinkable. Actively encourages overconsumption.' }
+        };
+
+        let wines = [
+            { id: 1, name: 'Wine 1', bad: 0, ok: 0, good: 0, boozeability: 0 },
+            { id: 2, name: 'Wine 2', bad: 0, ok: 0, good: 0, boozeability: 0 },
+            { id: 3, name: 'Wine 3', bad: 0, ok: 0, good: 0, boozeability: 0 },
+            { id: 4, name: 'Wine 4', bad: 0, ok: 0, good: 0, boozeability: 0 },
+            { id: 5, name: 'Wine 5', bad: 0, ok: 0, good: 0, boozeability: 0 }
+        ];
+
+        let editingId = null;
+        let nextId = 6;
+
+        function saveToStorage() {
+            localStorage.setItem('wineData', JSON.stringify(wines));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('wineData');
+            if (saved) {
+                wines = JSON.parse(saved);
+                wines.forEach(w => { if (w.boozeability === undefined) w.boozeability = 0; });
+                nextId = Math.max(...wines.map(w => w.id)) + 1;
+            }
+        }
+
+        function calculateScore(wine) {
+            const total = wine.bad + wine.ok + wine.good;
+            if (total === 0) return null;
+            // Bad = 1, Ok = 5, Good = 10
+            return (wine.bad * 1 + wine.ok * 5 + wine.good * 10) / total;
+        }
+
+        function getScorePercentage(score) {
+            if (score === null) return 50;
+            // Convert 1-10 scale to 0-100%
+            return ((score - 1) / 9) * 100;
+        }
+
+        function renderWines() {
+            const container = document.getElementById('winesContainer');
+            container.innerHTML = wines.map(wine => {
+                const score = calculateScore(wine);
+                const total = wine.bad + wine.ok + wine.good;
+                const percentage = getScorePercentage(score);
+                const isEditing = editingId === wine.id;
+
+                return `
+                    <div class="wine-card">
+                        <div class="wine-header">
+                            ${isEditing
+                                ? `<div class="wine-name"><input type="text" id="editInput-${wine.id}" value="${wine.name}" onkeypress="handleEditEnter(event, ${wine.id})"></div>`
+                                : `<div class="wine-name">${wine.name}</div>`
+                            }
+                            <div class="wine-actions">
+                                ${isEditing
+                                    ? `<button class="btn-save" onclick="saveName(${wine.id})">Save</button>`
+                                    : `<button class="btn-edit" onclick="startEdit(${wine.id})">Edit</button>`
+                                }
+                                <button class="btn-delete" onclick="deleteWine(${wine.id})">Delete</button>
+                            </div>
+                        </div>
+
+                        <div class="mood-controls">
+                            <div class="mood-group">
+                                <div class="mood-emoji">😞</div>
+                                <div class="mood-label">Bad</div>
+                                <div class="mood-count">${wine.bad}</div>
+                                <div class="mood-buttons">
+                                    <button class="mood-btn btn-minus" onclick="updateMood(${wine.id}, 'bad', -1)">−</button>
+                                    <button class="mood-btn btn-plus" onclick="updateMood(${wine.id}, 'bad', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="mood-group">
+                                <div class="mood-emoji">😐</div>
+                                <div class="mood-label">Ok</div>
+                                <div class="mood-count">${wine.ok}</div>
+                                <div class="mood-buttons">
+                                    <button class="mood-btn btn-minus" onclick="updateMood(${wine.id}, 'ok', -1)">−</button>
+                                    <button class="mood-btn btn-plus" onclick="updateMood(${wine.id}, 'ok', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="mood-group">
+                                <div class="mood-emoji">😊</div>
+                                <div class="mood-label">Good</div>
+                                <div class="mood-count">${wine.good}</div>
+                                <div class="mood-buttons">
+                                    <button class="mood-btn btn-minus" onclick="updateMood(${wine.id}, 'good', -1)">−</button>
+                                    <button class="mood-btn btn-plus" onclick="updateMood(${wine.id}, 'good', 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="results">
+                            ${total === 0
+                                ? `<div class="no-votes">No votes yet</div>`
+                                : `
+                                    <div class="score-display">
+                                        <div class="score-value">${score.toFixed(2)}</div>
+                                        <div class="score-label">Average Score (1-10)</div>
+                                    </div>
+                                    <div class="total-votes">${total} vote${total !== 1 ? 's' : ''}</div>
+                                    <div class="mood-scale">
+                                        <div class="scale-marker" style="left: ${percentage}%"></div>
+                                    </div>
+                                    <div class="scale-labels">
+                                        <span>😞</span>
+                                        <span>😐</span>
+                                        <span>😊</span>
+                                    </div>
+                                `
+                            }
+                        </div>
+
+                        <div class="boozeability">
+                            <div class="boozeability-title">Boozeability</div>
+                            <div class="boozeability-buttons">
+                                ${[1,2,3,4].map(level => `
+                                    <button class="booze-btn ${wine.boozeability === level ? 'active level-' + level : ''}"
+                                            onclick="setBoozeability(${wine.id}, ${level})">
+                                        ${level}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="boozeability-meter">
+                                ${[1,2,3,4].map(level => `
+                                    <div class="meter-segment ${wine.boozeability >= level ? 'filled level-' + wine.boozeability : ''}"></div>
+                                `).join('')}
+                            </div>
+                            ${wine.boozeability > 0
+                                ? `
+                                    <div class="boozeability-info">
+                                        <div class="boozeability-level level-${wine.boozeability}">
+                                            ${boozeabilityLevels[wine.boozeability].name}
+                                        </div>
+                                        <div class="boozeability-desc">
+                                            ${boozeabilityLevels[wine.boozeability].desc}
+                                        </div>
+                                    </div>
+                                `
+                                : `<div class="boozeability-not-set">Not yet rated</div>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (isEditing) {
+                const input = document.getElementById(`editInput-${editingId}`);
+                if (input) input.focus();
+            }
+        }
+
+        function updateMood(wineId, mood, delta) {
+            const wine = wines.find(w => w.id === wineId);
+            if (wine) {
+                wine[mood] = Math.max(0, wine[mood] + delta);
+                saveToStorage();
+                renderWines();
+            }
+        }
+
+        function setBoozeability(wineId, level) {
+            const wine = wines.find(w => w.id === wineId);
+            if (wine) {
+                wine.boozeability = wine.boozeability === level ? 0 : level;
+                saveToStorage();
+                renderWines();
+            }
+        }
+
+        function addWine() {
+            const input = document.getElementById('newWineName');
+            const name = input.value.trim();
+            if (name) {
+                wines.push({ id: nextId++, name, bad: 0, ok: 0, good: 0, boozeability: 0 });
+                input.value = '';
+                saveToStorage();
+                renderWines();
+            }
+        }
+
+        function deleteWine(wineId) {
+            if (confirm('Delete this wine?')) {
+                wines = wines.filter(w => w.id !== wineId);
+                saveToStorage();
+                renderWines();
+            }
+        }
+
+        function startEdit(wineId) {
+            editingId = wineId;
+            renderWines();
+        }
+
+        function saveName(wineId) {
+            const input = document.getElementById(`editInput-${wineId}`);
+            const wine = wines.find(w => w.id === wineId);
+            if (wine && input) {
+                const name = input.value.trim();
+                if (name) {
+                    wine.name = name;
+                    saveToStorage();
+                }
+            }
+            editingId = null;
+            renderWines();
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                addWine();
+            }
+        }
+
+        function handleEditEnter(event, wineId) {
+            if (event.key === 'Enter') {
+                saveName(wineId);
+            }
+        }
+
+        // Initialize
+        loadFromStorage();
+        renderWines();
+    </script>
+</body>
+</html>
