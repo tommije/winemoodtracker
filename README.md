@@ -4,7 +4,7 @@ A simple web app for tracking mood ratings at wine tasting events.
 
 ## Why, and what problem its trying to solve?
 
-I've hosted few casual wine tasting events, and while more official wine tasting sheets provide scales and scoring systems, many participators find rating wines appearance a bit too hard, especially when ranking multiple similiar wines.
+I've hosted few casual wine tasting events, and while more official wine tasting sheets provide scales and scoring systems, I've found that many participators find rating some of wines more specific characteristics a bit too hard (e.g. Appearance), especially when ranking multiple similiar wines.
 
 The solution? Having a simple vibe based mood tracker, which helps to calculate the consensus of the group. 
 
